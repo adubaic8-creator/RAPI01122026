@@ -36,6 +36,35 @@ app.get('/temperature', async (req, res) => {
     res.json(lista);
 });
 
+// ruta 3 - dohvat podataka o određenom gradu
+app.get('/grad/:naziv', async (req, res) => {
+    try {
+        const rezultat = await axios.get(URL);
+        const parser = new xml2js.Parser({ explicitArray: false });
+        const data = await parser.parseStringPromise(rezultat.data);
+
+        const grad=req.params.naziv;
+        const lista=data.Hrvatska.Grad;
+        const nadeno=lista.find(g=>(
+            g.GradIme.includes(grad)
+        )); 
+
+        if(!nadeno){
+            return res.status(404).json({ error: 'Grad nije pronađen.' });
+        }
+
+        res.json(
+            {
+                grad: nadeno.GradIme,
+                temperatura: naziv.Podatci.Temp
+            }
+        );
+
+    }
+    catch (error) {
+        res.status(500).send({ error: 'Greška prilikom dohvata podataka.' });
+    }
+});
 
 
 app.listen(PORT, () => {
